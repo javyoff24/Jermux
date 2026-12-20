@@ -6,15 +6,6 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
-    inputs:
-      proot_arm64_url:
-        description: 'Optional HTTPS URL for W^X-safe arm64-v8a libproot.so'
-        required: false
-        type: string
-      proot_x86_64_url:
-        description: 'Optional HTTPS URL for W^X-safe x86_64 libproot.so'
-        required: false
-        type: string
 
 jobs:
   rust-core:
@@ -40,31 +31,22 @@ jobs:
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
         run: cargo ndk --platform 24 -t arm64-v8a -t x86_64 -o ../app/src/main/jniLibs build --release
-      - name: Optionally fetch W^X-safe libproot.so binaries
+      - name: Build bundled Android PRoot (ARM64 + x86_64)
         env:
-          PROOT_ARM64_URL: ${{ inputs.proot_arm64_url }}
-          PROOT_X86_64_URL: ${{ inputs.proot_x86_64_url }}
-        run: |
-          if [ -n "$PROOT_ARM64_URL" ]; then
-            case "$PROOT_ARM64_URL" in https://*) ;; *) echo "ERROR: proot_arm64_url must use https://" >&2; exit 1;; esac
-            mkdir -p app/src/main/jniLibs/arm64-v8a
-            curl -fsSL --proto '=https' --tlsv1.2 "$PROOT_ARM64_URL" -o app/src/main/jniLibs/arm64-v8a/libproot.so
-            chmod 755 app/src/main/jniLibs/arm64-v8a/libproot.so
-          fi
-          if [ -n "$PROOT_X86_64_URL" ]; then
-            case "$PROOT_X86_64_URL" in https://*) ;; *) echo "ERROR: proot_x86_64_url must use https://" >&2; exit 1;; esac
-            mkdir -p app/src/main/jniLibs/x86_64
-            curl -fsSL --proto '=https' --tlsv1.2 "$PROOT_X86_64_URL" -o app/src/main/jniLibs/x86_64/libproot.so
-            chmod 755 app/src/main/jniLibs/x86_64/libproot.so
-          fi
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
+          ABIS: arm64-v8a x86_64
+        run: bash scripts/proot/build.sh
       - name: Verify native shared libraries
         run: |
           test -f app/src/main/jniLibs/arm64-v8a/libjermux_core.so
           test -f app/src/main/jniLibs/x86_64/libjermux_core.so
           ls -lh app/src/main/jniLibs/*/*.so
-          if [ ! -f app/src/main/jniLibs/arm64-v8a/libproot.so ]; then
-            echo "INFO: libproot.so not bundled (optional; supply proot_arm64_url or add app/src/main/jniLibs/<abi>/libproot.so)"
-          fi
+          test -f app/src/main/jniLibs/arm64-v8a/libproot.so
+          test -f app/src/main/jniLibs/arm64-v8a/libproot-loader.so
+          test -f app/src/main/jniLibs/arm64-v8a/libproot-loader32.so
+          test -f app/src/main/jniLibs/x86_64/libproot.so
+          test -f app/src/main/jniLibs/x86_64/libproot-loader.so
+          test -f app/src/main/jniLibs/x86_64/libproot-loader32.so
       - name: Upload native libraries
         uses: actions/upload-artifact@v4
         with:
