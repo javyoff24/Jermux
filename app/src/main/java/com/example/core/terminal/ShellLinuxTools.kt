@@ -62,10 +62,12 @@ class ShellLinuxTools(
         DistroSpec(
             id = "ubuntu",
             name = "Ubuntu Base",
-            version = "24.04.1",
+            version = "24.04.3",
             pkgMgr = "apt",
-            aarch64Url = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.1-base-arm64.tar.gz",
-            x8664Url = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04/release/ubuntu-base-24.04.1-base-amd64.tar.gz"
+            // Ubuntu's 24.04.1 release directory now publishes the refreshed 24.04.3 base archives.
+            // Keep the release directory and archive version aligned with the official index.
+            aarch64Url = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04.1/release/ubuntu-base-24.04.3-base-arm64.tar.gz",
+            x8664Url = "https://cdimage.ubuntu.com/ubuntu-base/releases/24.04.1/release/ubuntu-base-24.04.3-base-amd64.tar.gz"
         )
     )
 
