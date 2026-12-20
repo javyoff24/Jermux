@@ -373,7 +373,15 @@ class ShellLinuxTools(
                     } else {
                         cmdList.addAll(extraCmd)
                     }
-                    val prootEnv = mapOf("PROOT_TMP_DIR" to tmpDir.absolutePath)
+                    val prootEnv = buildMap {
+                        put("PROOT_TMP_DIR", tmpDir.absolutePath)
+                        nativeLibDir?.let { libDir ->
+                            val loader = File(libDir, "libproot-loader.so")
+                            val loader32 = File(libDir, "libproot-loader32.so")
+                            if (loader.isFile) put("PROOT_LOADER", loader.absolutePath)
+                            if (loader32.isFile) put("PROOT_LOADER_32", loader32.absolutePath)
+                        }
+                    }
                     emit("Launching $id via PRoot (${proot.name})...", LineKind.SYSTEM)
                     onExecExternal(cmdList, rootfs, prootEnv)
                 } else {
