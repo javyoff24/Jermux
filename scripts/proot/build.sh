@@ -38,6 +38,7 @@ CLANG="$BIN/clang$EXE"
 AR="$BIN/llvm-ar$EXE"
 NM="$BIN/llvm-nm$EXE"
 STRIP="$BIN/llvm-strip$EXE"
+READELF="$BIN/llvm-readelf$EXE"
 
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 
@@ -148,7 +149,11 @@ build_abi() {
   # Android ARM64 Bionic requires PT_TLS p_align >= 64. Upstream PRoot's
   # TLS objects may only request 8-byte alignment, so add a harmless aligned
   # TLS anchor to raise the final executable's TLS segment alignment.
-  compile "$target" -O2 -fPIC -- "$HERE/android-tls-align.c" "$B/obj/android-tls-align.o"
+  if [ "$abi" = "arm64-v8a" ]; then
+    # Force a real 64-byte-aligned TLS input section; a C aligned TLS variable
+    # alone was optimized/merged by the linker and did not raise PT_TLS.p_align.
+    compile "$target" -- "$HERE/android-tls-align.S" "$B/obj/android-tls-align.o"
+  fi
   objs+=("$B/obj/android-tls-align.o")
   # clang deletes its output on failure, so a missing object means a failed compile.
   for o in "${objs[@]}"; do [ -f "$o" ] || { echo "failed to compile ${o#"$B/obj/"}" >&2; exit 1; }; done
@@ -168,6 +173,15 @@ build_abi() {
   fi
 
   "$CLANG" --target="$target" -static -o "$B/proot" "${objs[@]}" "$B/libtalloc.a" -Wl,-z,noexecstack
+
+  if [ "$abi" = "arm64-v8a" ]; then
+    tls_align=$("$READELF" -l "$B/proot" | awk '$1 == "TLS" { getline; print $NF }')
+    [ -n "$tls_align" ] && (( tls_align >= 64 )) || {
+      echo "ARM64 PRoot PT_TLS alignment is '$tls_align'; Android Bionic requires >= 64" >&2
+      exit 1
+    }
+    echo "Verified ARM64 PT_TLS alignment: $tls_align"
+  fi
 
   mkdir -p "$JNILIBS/$abi"
   "$STRIP" -o "$JNILIBS/$abi/libproot.so" "$B/proot"
