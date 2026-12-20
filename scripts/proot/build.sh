@@ -145,6 +145,11 @@ build_abi() {
     if [ "$running" -ge "$JOBS" ]; then wait -n || true; running=$((running - 1)); fi
   done
   wait || true
+  # Android ARM64 Bionic requires PT_TLS p_align >= 64. Upstream PRoot's
+  # TLS objects may only request 8-byte alignment, so add a harmless aligned
+  # TLS anchor to raise the final executable's TLS segment alignment.
+  compile "$target" -O2 -fPIC -- "$HERE/android-tls-align.c" "$B/obj/android-tls-align.o"
+  objs+=("$B/obj/android-tls-align.o")
   # clang deletes its output on failure, so a missing object means a failed compile.
   for o in "${objs[@]}"; do [ -f "$o" ] || { echo "failed to compile ${o#"$B/obj/"}" >&2; exit 1; }; done
 
