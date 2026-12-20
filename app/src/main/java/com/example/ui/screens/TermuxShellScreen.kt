@@ -672,7 +672,8 @@ fun TermuxShellScreen(viewModel: TerminalViewModel) {
                                                     if (altArmed) altArmed = false
                                                 }
                                             },
-                                            singleLine = true,
+                                            singleLine = false,
+                                            maxLines = 5,
                                             visualTransformation = syntaxVisual,
                                             textStyle = TextStyle(
                                                 fontFamily = JetBrainsMonoFontFamily,
