@@ -175,7 +175,7 @@ build_abi() {
   "$CLANG" --target="$target" -static -o "$B/proot" "${objs[@]}" "$B/libtalloc.a" -Wl,-z,noexecstack
 
   if [ "$abi" = "arm64-v8a" ]; then
-    tls_align=$("$READELF" -l "$B/proot" | awk '$1 == "TLS" { getline; print $NF }')
+    tls_align=$("$READELF" -lW "$B/proot" | awk '$1 == "TLS" { print $NF }')
     [ -n "$tls_align" ] && (( tls_align >= 64 )) || {
       echo "ARM64 PRoot PT_TLS alignment is '$tls_align'; Android Bionic requires >= 64" >&2
       exit 1
