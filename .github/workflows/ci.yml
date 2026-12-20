@@ -39,7 +39,7 @@ jobs:
         working-directory: rust
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
-        run: cargo ndk -p 24 -t arm64-v8a -t x86_64 -o ../app/src/main/jniLibs build --release
+        run: cargo ndk --platform 24 -t arm64-v8a -t x86_64 -o ../app/src/main/jniLibs build --release
       - name: Optionally fetch W^X-safe libproot.so binaries
         env:
           PROOT_ARM64_URL: ${{ inputs.proot_arm64_url }}
