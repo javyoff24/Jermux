@@ -571,19 +571,19 @@ fun TermuxShellScreen(viewModel: TerminalViewModel) {
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(horizontal = 10.dp, vertical = 4.dp)
-                            .horizontalScroll(rememberScrollState())
                     ) {
                         activeSession.altScreenLines.forEach { row ->
                             val rowStyled = remember(row, palette.id) { AnsiParser.parse(row, palette) }
                             Text(
                                 text = rowStyled,
-                                softWrap = false,
+                                softWrap = true,
                                 style = TextStyle(
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontSize = (fontSizeSp * 0.9f).sp,
                                     lineHeight = (fontSizeSp * 1.18f).sp,
                                     color = palette.foreground
-                                )
+                                ),
+                                modifier = Modifier.fillMaxWidth()
                             )
                         }
                     }
@@ -613,6 +613,7 @@ fun TermuxShellScreen(viewModel: TerminalViewModel) {
                                     lineHeight = (fontSizeSp * 1.32f).sp,
                                     color = baseColor
                                 ),
+                                softWrap = true,
                                 modifier = Modifier.fillMaxWidth()
                             )
                         }
