@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Jermux</string>
+    <string name="drawer_new_session">New session</string>
+    <string name="drawer_clear_screen">Clear screen</string>
+    <string name="drawer_copy_output">Copy output</string>
+    <string name="drawer_paste">Paste</string>
+    <string name="drawer_clear_history">Clear history</string>
+</resources>
