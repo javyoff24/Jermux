@@ -154,7 +154,7 @@ build_abi() {
     # alone was optimized/merged by the linker and did not raise PT_TLS.p_align.
     compile "$target" -- "$HERE/android-tls-align.S" "$B/obj/android-tls-align.o"
   fi
-  objs+=("$B/obj/android-tls-align.o")
+  [ "$abi" != "arm64-v8a" ] || objs+=("$B/obj/android-tls-align.o")
   # clang deletes its output on failure, so a missing object means a failed compile.
   for o in "${objs[@]}"; do [ -f "$o" ] || { echo "failed to compile ${o#"$B/obj/"}" >&2; exit 1; }; done
 
